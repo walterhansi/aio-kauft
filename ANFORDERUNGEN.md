@@ -66,6 +66,7 @@ Leitlinie: **Einfachheit, klare Bedienerführung, Übersichtlichkeit, Idiotensic
 - Umgestellt von marktguru auf kaufDA (04.12.2026), weil marktguru Marken wie „Grünländer“ nicht findet
 - Der Cloud-Teil (`/angebot?q=…`) prüft nacheinander: ganzer Name → einzelne Wörter → bairisch→hochdeutsch (Leberkäs → Leberkäse, Semmel → Brötchen …);
   gibt es keine kaufDA-Seite, Ausweg marktguru-Suche. Standort stellt kaufDA selbst ein (Postleitzahl oben änderbar)
+- **Meine Läden** (04.12.2026): Einstellungen → „Meine Läden“ (je Gerät). Dann sucht 🏷️ nur dort: ein Laden → direkt dessen Seite `kaufda.de/<Laden>/Sortiment/<Artikel>`, mehrere → kurze Auswahl; nichts angetippt = wie bisher. Cloud-Teil nimmt dafür `&h=<Laden>`; ohne passende Seite → `kaufda.de/Geschaefte/<Laden>`
 
 ## Extras
 - Einträge in andere Liste verschieben

@@ -1,7 +1,7 @@
 // AIO kauft – gemeinsamer Einkaufszettel mit Live-Abgleich
 "use strict";
 
-const VERSION = "1.0.3";
+const VERSION = "1.0.4";
 const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : "https://aio-kauft.alfred-oder.workers.dev";
 const APP_URL = location.origin + location.pathname;
@@ -33,7 +33,10 @@ const emptyState = () => ({ meta: {}, devs: {}, lists: {}, items: {}, cats: {}, 
 let ME = ls.get("me", null);          // { hid, dev, tok, create? }
 let S = ls.get("state", emptyState()); // gemeinsamer Zustand
 let pending = ls.get("pending", []);   // noch nicht bestätigte Änderungen
-let L = Object.assign({ fs: "gross", sound: true, vib: true, cur: null, intro: false, doneOpen: false }, ls.get("local", {}));
+let L = Object.assign({ fs: "gross", sound: true, vib: true, cur: null, intro: false, doneOpen: false, shops: [] }, ls.get("local", {}));
+// Läden für die Angebotssuche (id = Schreibweise in der kaufDA-Adresse)
+const SHOPS = [["Edeka", "Edeka"], ["REWE", "REWE"], ["Lidl", "Lidl"], ["Aldi-Sued", "Aldi Süd"], ["Aldi-Nord", "Aldi Nord"], ["Penny-Markt", "Penny"], ["Netto-Marken-Discount", "Netto Marken-Discount"], ["Netto-Supermarkt", "Netto (gelb)"], ["Kaufland", "Kaufland"]];
+const shopName = (id) => (SHOPS.find((x) => x[0] === id) || [id, id])[1];
 const saveState = () => ls.set("state", S);
 const savePending = () => ls.set("pending", pending);
 const saveLocal = () => ls.set("local", L);
@@ -747,7 +750,19 @@ function openEdit(id) {
   draw();
 }
 // Angebote: der Cloud-Teil sucht die passende kaufDA-Seite (Ausweg: marktguru-Suche)
-const openDeal = (name) => window.open(`${API}/angebot?q=${encodeURIComponent(name)}`, "_blank", "noopener");
+const dealUrl = (name, shop) => `${API}/angebot?q=${encodeURIComponent(name)}${shop ? "&h=" + encodeURIComponent(shop) : ""}`;
+function openDeal(name) {
+  const mine = (L.shops || []).filter((id) => SHOPS.some((x) => x[0] === id));
+  if (!mine.length) return window.open(dealUrl(name), "_blank", "noopener");        // keine Läden festgelegt: wie bisher
+  if (mine.length === 1) return window.open(dealUrl(name, mine[0]), "_blank", "noopener");
+  openSheet(`<h2>🏷️ Angebot: ${esc(name)}</h2>
+    <p class="hint" style="margin-top:0">In welchem deiner Läden schauen?</p>
+    <div class="menu-list">${mine.map((id) => `<button class="menu-item" data-shop="${esc(id)}"><span class="e">🏪</span>${esc(shopName(id))}</button>`).join("")}</div>`);
+  $("#sheet").onclick = (e) => {
+    const b = e.target.closest("[data-shop]"); if (!b) return;
+    window.open(dealUrl(name, b.dataset.shop), "_blank", "noopener");
+  };
+}
 
 // ---------- Listen ----------
 function openListEdit(id) {
@@ -884,6 +899,9 @@ function openSettings() {
     <div class="sel-chips">${[["normal", "Normal"], ["gross", "Groß"], ["sehrgross", "Sehr groß"]].map(([k, n]) => `<button class="sel${L.fs === k ? " on" : ""}" data-fs="${k}">${n}</button>`).join("")}</div>
     <label class="switch">Klick-Ton beim Abhaken<input type="checkbox" id="sSound" ${L.sound ? "checked" : ""}></label>
     <label class="switch">Vibration<input type="checkbox" id="sVib" ${L.vib ? "checked" : ""}></label>
+    <h3>MEINE LÄDEN (FÜR ANGEBOTE 🏷️)</h3>
+    <p class="hint" style="margin-top:0">Nur in diesen Läden wird nach Angeboten gesucht. Nichts angetippt = alle Läden.</p>
+    <div class="sel-chips">${SHOPS.map(([id, n]) => `<button class="sel${(L.shops || []).includes(id) ? " on" : ""}" data-shopsel="${id}">${esc(n)}</button>`).join("")}</div>
     <h3>KATEGORIEN (REIHENFOLGE IM LADEN)</h3>
     ${cats.map((k, i) => `<div class="row"><span style="font-size:1.2rem">${esc(k.icon)}</span><div class="grow">${esc(k.name)}</div>
       <button class="mini" data-cup="${i}" ${i === 0 ? "disabled" : ""} aria-label="nach oben">▲</button>
@@ -913,6 +931,10 @@ function openSettings() {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.pcolor) { saveNames(); send(put("devs", ME.dev, { color: b.dataset.pcolor })); return openSettings(); }
     if (b.dataset.fs) { L.fs = b.dataset.fs; saveLocal(); saveNames(); render(); return openSettings(); }
+    if (b.dataset.shopsel) {
+      const id = b.dataset.shopsel, a = L.shops || [];
+      L.shops = a.includes(id) ? a.filter((x) => x !== id) : [...a, id]; saveLocal(); saveNames(); return openSettings();
+    }
     const ci = b.dataset.cup ?? b.dataset.cdown;
     if (ci !== undefined) {
       const i = +ci, j = b.dataset.cup !== undefined ? i - 1 : i + 1;
@@ -964,7 +986,7 @@ function openHelp() {
   openSheet(`<h2>❓ Hilfe</h2><div class="help">
     <p><b>Eintragen:</b> Unten tippen und ↵ oder ＋. Mehrere auf einmal mit Komma: „Milch, 2 kg Äpfel, Brot“. Die Menge erkennt die App selbst.</p>
     <p><b>🎤 Sprechen:</b> Mikrofon antippen und sagen, z. B. „Milch, zwei Kilo Äpfel und ein Dutzend Eier“.</p>
-    <p><b>Häufig gekauft:</b> Leeres Eingabefeld antippen – dann erscheinen die Artikel, die ihr oft kauft. 🏷️ zeigt aktuelle Angebote auf kaufDA (Standort stellt kaufDA selbst ein, änderbar über die Postleitzahl oben auf der kaufDA-Seite).</p>
+    <p><b>Häufig gekauft:</b> Leeres Eingabefeld antippen – dann erscheinen die Artikel, die ihr oft kauft. 🏷️ zeigt aktuelle Angebote auf kaufDA (nur in „Meine Läden“, wenn du dort welche festgelegt hast – ⚙️ Einstellungen) (Standort stellt kaufDA selbst ein, änderbar über die Postleitzahl oben auf der kaufDA-Seite).</p>
     <p><b>Abhaken:</b> Eintrag antippen. Nochmal antippen holt ihn zurück.</p>
     <p><b>Bearbeiten:</b> Eintrag lang drücken (am PC: Rechtsklick). Dort Menge, Notiz, Kategorie, Liste, „Gab's nicht“, Angebot und Löschen.</p>
     <p><b>🛒 Ich geh einkaufen:</b> Die anderen sehen, dass du im Laden bist, und können noch schnell was dazuschreiben. Der Bildschirm bleibt an. Am Ende „✓ Einkauf fertig“ – die erledigten Einträge verschwinden.</p>

@@ -21,7 +21,7 @@ export default {
     const url = new URL(req.url);
     const hid = url.searchParams.get("hid") || "";
     if (url.pathname === "/" ) return json({ app: "AIO kauft", ok: true });
-    if (url.pathname === "/angebot") return angebot(url.searchParams.get("q") || "", url.searchParams.has("test"));
+    if (url.pathname === "/angebot") return angebot(url.searchParams.get("q") || "", url.searchParams.has("test"), url.searchParams.get("h") || "");
     if (!ID_RE.test(hid)) return json({ error: "hid" }, 400);
     const stub = env.HAUSHALT.get(env.HAUSHALT.idFromName(hid));
     if (["/ws", "/info", "/join"].includes(url.pathname)) return stub.fetch(req);
@@ -45,8 +45,9 @@ function kaufdaSlug(s) {
     .replace(/[^A-Za-z0-9\s-]+/g, " ").trim().split(/[\s-]+/).filter(Boolean)
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join("-");
 }
-async function angebot(q, test) {
+async function angebot(q, test, shop) {
   q = String(q).trim().slice(0, 80);
+  shop = /^[A-Za-z][A-Za-z-]{1,40}$/.test(shop) ? shop : "";   // Laden (z. B. Lidl, Aldi-Sued): nur dessen Angebote
   const fallback = "https://www.marktguru.de/search/" + encodeURIComponent(q);
   if (!q) return Response.redirect("https://www.kaufda.de/", 302);
   const words = q.split(/\s+/).filter((w) => w.length > 1 && !/^\d/.test(w));
@@ -56,7 +57,7 @@ async function angebot(q, test) {
   const slugs = [...new Set(cands.map(kaufdaSlug).filter(Boolean))].slice(0, 6);
   const tried = [];
   for (const slug of slugs) {
-    const target = "https://www.kaufda.de/Angebote/" + slug;
+    const target = shop ? `https://www.kaufda.de/${shop}/Sortiment/${slug}` : "https://www.kaufda.de/Angebote/" + slug;
     try {
       const r = await fetch(target, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0 (compatible; AIO-kauft/1.0)", "Accept": "text/html" }, cf: { cacheTtl: 3600, cacheEverything: true } });
       tried.push([slug, r.status]);
@@ -64,7 +65,8 @@ async function angebot(q, test) {
       if (r.status === 200) return test ? json({ hit: target, tried }) : Response.redirect(target, 302);
     } catch (e) { tried.push([slug, "err"]); }
   }
-  return test ? json({ hit: fallback, tried }) : Response.redirect(fallback, 302);
+  const out = shop ? "https://www.kaufda.de/Geschaefte/" + shop : fallback;   // mit Laden: dessen Angebotsseite statt marktguru
+  return test ? json({ hit: out, tried }) : Response.redirect(out, 302);
 }
 
 export class Haushalt {
