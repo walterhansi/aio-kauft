@@ -1,7 +1,7 @@
 // AIO kauft – gemeinsamer Einkaufszettel mit Live-Abgleich
 "use strict";
 
-const VERSION = "1.0.4";
+const VERSION = "1.0.5";
 const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : "https://aio-kauft.alfred-oder.workers.dev";
 const APP_URL = location.origin + location.pathname;
@@ -686,6 +686,7 @@ function openEdit(id) {
     sheetOnClose = null;
     openSheet(`
       <h2>✏️ Bearbeiten</h2>
+      <div class="btn-row" style="margin-top:0"><button class="btn primary full" id="eDeal">🏷️ Angebot suchen</button></div>
       <input class="field" id="eName" value="${esc(d.name)}" aria-label="Name" maxlength="80">
       <h3>Menge</h3>
       <div class="qty-row"><button class="qty-btn" id="eMinus" aria-label="weniger">−</button>
@@ -698,7 +699,6 @@ function openEdit(id) {
       <div class="sel-chips">${catList().map((k) => `<button class="sel${d.cat === k.id ? " on" : ""}" data-cat="${k.id}">${esc(k.icon + " " + k.name)}</button>`).join("")}</div>
       ${listsSorted().length > 1 ? `<h3>Liste (verschieben)</h3><div class="sel-chips">${listsSorted().map(([lid, l]) => `<button class="sel${d.list === lid ? " on" : ""}" data-list="${lid}">${esc(l.icon + " " + l.name)}</button>`).join("")}</div>` : ""}
       <div class="btn-row">
-        <button class="btn ghost" id="eDeal">🏷️ Angebot suchen</button>
         <button class="btn ghost" id="eNf">${d.nf ? "↩︎ „gab's nicht“ weg" : "🚫 Gab's nicht"}</button>
       </div>
       <div class="btn-row"><button class="btn danger" id="eDel">🗑 Löschen</button><button class="btn primary" id="eOk">Fertig</button></div>
