@@ -1,0 +1,12 @@
+name = "aio-kauft"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "HAUSHALT"
+class_name = "Haushalt"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Haushalt"]
