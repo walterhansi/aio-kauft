@@ -1,7 +1,7 @@
 // AIO kauft – gemeinsamer Einkaufszettel mit Live-Abgleich
 "use strict";
 
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : "https://aio-kauft.alfred-oder.workers.dev";
 const APP_URL = location.origin + location.pathname;
@@ -833,7 +833,8 @@ function openMenu() {
     <button class="menu-item" data-m="share"><span class="e">📤</span>Liste teilen als Text</button>
     <button class="menu-item" data-m="lists"><span class="e">📋</span>Listen bearbeiten</button>
     <button class="menu-item" data-m="settings"><span class="e">⚙️</span>Einstellungen</button>
-    <button class="menu-item" data-m="help"><span class="e">❓</span>Hilfe</button></div>`);
+    <button class="menu-item" data-m="help"><span class="e">❓</span>Hilfe</button></div>
+    <div class="ver">AIO kauft · Version ${VERSION}</div>`);
   $("#sheet").onclick = (e) => {
     const b = e.target.closest("[data-m]"); if (!b) return;
     ({ invite: openInvite, share: shareList, lists: openListsManage, settings: openSettings, help: openHelp })[b.dataset.m]();
@@ -1210,6 +1211,7 @@ $("#micBtn").addEventListener("click", () => {
 // ---------- Start ----------
 async function boot() {
   document.documentElement.className = "fs-" + L.fs;
+  const av = $("#appVer"); if (av) av.textContent = "v" + VERSION;
   grabShared();
   if ("serviceWorker" in navigator && !LOCAL) navigator.serviceWorker.register("sw.js").catch(() => {});
   const introShown = await handleJoinLink();

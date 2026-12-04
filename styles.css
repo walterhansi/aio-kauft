@@ -48,6 +48,8 @@ button { cursor: pointer; background: none; border: none; }
 .brand-icon { width: 1.6rem; height: 1.6rem; border-radius: 7px; flex-shrink: 0; }
 .brand-name { font-weight: 800; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-name b { color: var(--orange); }
+.brand-txt { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.app-ver { font-size: .6rem; color: var(--faint); white-space: nowrap; font-weight: 600; }
 .conn { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); flex-shrink: 0; }
 .conn.on { background: var(--green-text); }
 .conn.wait { background: var(--orange); }

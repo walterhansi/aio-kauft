@@ -81,6 +81,7 @@ Leitlinie: **Einfachheit, klare Bedienerführung, Übersichtlichkeit, Idiotensic
 - Leeres Eingabefeld antippen → **20 Häufig-gekauft-Knöpfe**, scrollbar, nur Artikel, die nicht schon offen auf der Liste stehen
 - Leere Liste: „Bassd – nix zum Kaufen! 🎉“ + darunter die Häufig-gekauft-Knöpfe
 - Listen-Look: **6 Farben** (Orange, Türkis, Grün, Blau, Rot, Grau) + **~24 Symbole** (🛒 🥦 🔨 💊 🎁 🍺 🥳 🏡 🐾 …)
+- **Versionsnummer** klein unter dem Schriftzug in der Kopfzeile und unten im ☰-Menü
 - Gelernte Artikel/Vorschläge in den **Einstellungen aufräumen** (Tippfehler, veraltete); Suche ist tippfehler-tolerant
 - Updates **still beim nächsten Öffnen**, nie mitten im Einkauf
 - **☰-Menü oben rechts**: Jemanden einladen · Liste teilen als Text · Listen bearbeiten · Einstellungen · Hilfe

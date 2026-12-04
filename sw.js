@@ -1,5 +1,5 @@
 // AIO kauft – Service Worker: App offline verfügbar, Updates still beim nächsten Öffnen
-const VERSION = "aio-v2";
+const VERSION = "aio-v3";
 const FILES = [
   "./", "index.html", "styles.css", "app.js", "kategorien.js", "qrcode.js", "manifest.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png", "icons/apple-touch-icon.png",
