@@ -19,7 +19,7 @@ Leitlinie: **Einfachheit, klare Bedienerführung, Übersichtlichkeit, Idiotensic
 
 ## Nutzer, Haushalt, Abgleich
 - Alfred + Familie/Partner; **ein Haushalts-Link** verbindet ein Gerät mit allen Listen (geheimer Code, kein Konto/Passwort)
-- Einladen: „Jemanden einladen“ zeigt **QR-Code** + Knopf „Link schicken“ (WhatsApp & Co.); Partner öffnet den Link, gibt seinen Namen ein, fertig
+- Einladen: „Jemanden einladen“ zeigt **QR-Code** + Knopf „Link per WhatsApp schicken“ (nur WhatsApp, öffnet WhatsApp mit fertigem Text + Link); Partner öffnet den Link, gibt seinen Namen ein, fertig
 - **„Neuen Einladungslink erzeugen“**: alter Link wird ungültig, bisherige Geräte bleiben; **Geräte-Liste** mit Namen, einzeln entfernbar
 - Jedes Gerät hat einen Namen; wer etwas hinzugefügt/abgehakt hat, steht klein dabei
 - **Live-Abgleich** über Cloudflare (Worker + Durable Object, WebSocket, Gratis-Tarif, Konto walterhansi)

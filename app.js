@@ -1,7 +1,7 @@
 // AIO kauft – gemeinsamer Einkaufszettel mit Live-Abgleich
 "use strict";
 
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : "https://aio-kauft.alfred-oder.workers.dev";
 const APP_URL = location.origin + location.pathname;
@@ -847,13 +847,12 @@ function openInvite() {
   openSheet(`<h2>👪 Jemanden einladen</h2>
     <p class="hint" style="margin-top:0">Haushalt <b>„${esc(S.meta.m?.name || "aio")}“</b> – wer dabei ist, sieht alle Listen und kann mitschreiben.</p>
     <div class="qr">${svg}</div>
-    <p class="hint" style="text-align:center">Den Code mit der Handy-Kamera scannen <b>oder</b> den Link schicken.</p>
-    <div class="btn-row"><button class="btn primary full" id="iShare">📤 Link schicken (WhatsApp & Co.)</button></div>
-    <p class="hint">Den Link nur Leuten geben, die mitmachen sollen. Falls er in falsche Hände kommt: Einstellungen → Haushalt → „Neuen Einladungslink erzeugen“.</p>`);
-  $("#iShare").onclick = async () => {
-    const text = `Servus! Schreib mit bei unserem Einkaufszettel „AIO kauft“:`;
-    if (navigator.share) { try { await navigator.share({ title: "AIO kauft", text, url: link }); } catch (e) {} }
-    else { await copy(text + " " + link); toast("Link kopiert – jetzt einfach einfügen und schicken"); }
+    <p class="hint" style="text-align:center">Den Code mit der Handy-Kamera scannen <b>oder</b> den Link per WhatsApp schicken.</p>
+    <div class="btn-row"><button class="btn full" id="iShare" style="background:#25d366;color:#0b1f12">💬 Link per WhatsApp schicken</button></div>
+    <p class="hint">WhatsApp geht auf – dort nur noch die Person auswählen und abschicken. Den Link nur Leuten geben, die mitmachen sollen. Falls er in falsche Hände kommt: Einstellungen → Haushalt → „Neuen Einladungslink erzeugen“.</p>`);
+  $("#iShare").onclick = () => {
+    const text = `Servus! Schreib mit bei unserem Einkaufszettel „AIO kauft“: ${link}`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
   };
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }

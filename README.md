@@ -9,7 +9,7 @@ Gemeinsamer Einkaufszettel als Web-App (PWA) – live abgeglichen zwischen allen
 - **Antippen = abhaken**, nochmal antippen = zurückholen
 - **Lang drücken = bearbeiten** (Menge, Einheit, Notiz, Kategorie, Liste, „gab's nicht“, 🏷️ Angebot, löschen); am PC Rechtsklick
 - **🛒 Ich geh einkaufen → ✓ Einkauf fertig:** die anderen sehen, dass du einkaufst; Bildschirm bleibt an; am Ende verschwinden die erledigten
-- **Familie einladen:** ☰ → Jemanden einladen (QR-Code oder Link) – kein Konto, kein Passwort
+- **Familie einladen:** ☰ → Jemanden einladen (QR-Code oder Link per WhatsApp) – kein Konto, kein Passwort
 - **Aus WhatsApp:** Nachricht teilen → „AIO kauft“ (bei installierter App)
 - Funktioniert offline weiter, abgeglichen wird automatisch, sobald wieder Netz da ist
 
