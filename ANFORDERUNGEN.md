@@ -62,8 +62,10 @@ Leitlinie: **Einfachheit, klare Bedienerführung, Übersichtlichkeit, Idiotensic
 - **Mehrere auf einmal**: Text einfügen, jede Zeile/Komma = ein Eintrag
 
 ## Angebote
-- Keine offizielle Schnittstelle in Deutschland → **🏷️-Knopf öffnet die marktguru.de-Suche** zum Artikel im Browser
-  (im Bearbeiten-Fenster und bei „Häufig gekauft“); Umkreis/Wohnort stellt man einmal auf marktguru ein
+- Keine offizielle Schnittstelle in Deutschland → **🏷️-Knopf öffnet die passende kaufDA-Seite** zum Artikel (im Bearbeiten-Fenster und bei „Häufig gekauft“)
+- Umgestellt von marktguru auf kaufDA (04.12.2026), weil marktguru Marken wie „Grünländer“ nicht findet
+- Der Cloud-Teil (`/angebot?q=…`) prüft nacheinander: ganzer Name → einzelne Wörter → bairisch→hochdeutsch (Leberkäs → Leberkäse, Semmel → Brötchen …);
+  gibt es keine kaufDA-Seite, Ausweg marktguru-Suche. Standort stellt kaufDA selbst ein (Postleitzahl oben änderbar)
 
 ## Extras
 - Einträge in andere Liste verschieben

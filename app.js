@@ -1,7 +1,7 @@
 // AIO kauft – gemeinsamer Einkaufszettel mit Live-Abgleich
 "use strict";
 
-const VERSION = "1.0.2";
+const VERSION = "1.0.3";
 const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const API = LOCAL ? `http://${location.hostname}:8787` : "https://aio-kauft.alfred-oder.workers.dev";
 const APP_URL = location.origin + location.pathname;
@@ -746,7 +746,8 @@ function openEdit(id) {
   };
   draw();
 }
-const openDeal = (name) => window.open("https://www.marktguru.de/search/" + encodeURIComponent(name), "_blank", "noopener");
+// Angebote: der Cloud-Teil sucht die passende kaufDA-Seite (Ausweg: marktguru-Suche)
+const openDeal = (name) => window.open(`${API}/angebot?q=${encodeURIComponent(name)}`, "_blank", "noopener");
 
 // ---------- Listen ----------
 function openListEdit(id) {
@@ -963,7 +964,7 @@ function openHelp() {
   openSheet(`<h2>❓ Hilfe</h2><div class="help">
     <p><b>Eintragen:</b> Unten tippen und ↵ oder ＋. Mehrere auf einmal mit Komma: „Milch, 2 kg Äpfel, Brot“. Die Menge erkennt die App selbst.</p>
     <p><b>🎤 Sprechen:</b> Mikrofon antippen und sagen, z. B. „Milch, zwei Kilo Äpfel und ein Dutzend Eier“.</p>
-    <p><b>Häufig gekauft:</b> Leeres Eingabefeld antippen – dann erscheinen die Artikel, die ihr oft kauft. 🏷️ sucht Angebote auf marktguru.</p>
+    <p><b>Häufig gekauft:</b> Leeres Eingabefeld antippen – dann erscheinen die Artikel, die ihr oft kauft. 🏷️ zeigt aktuelle Angebote auf kaufDA (Standort stellt kaufDA selbst ein, änderbar über die Postleitzahl oben auf der kaufDA-Seite).</p>
     <p><b>Abhaken:</b> Eintrag antippen. Nochmal antippen holt ihn zurück.</p>
     <p><b>Bearbeiten:</b> Eintrag lang drücken (am PC: Rechtsklick). Dort Menge, Notiz, Kategorie, Liste, „Gab's nicht“, Angebot und Löschen.</p>
     <p><b>🛒 Ich geh einkaufen:</b> Die anderen sehen, dass du im Laden bist, und können noch schnell was dazuschreiben. Der Bildschirm bleibt an. Am Ende „✓ Einkauf fertig“ – die erledigten Einträge verschwinden.</p>

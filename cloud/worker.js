@@ -21,12 +21,51 @@ export default {
     const url = new URL(req.url);
     const hid = url.searchParams.get("hid") || "";
     if (url.pathname === "/" ) return json({ app: "AIO kauft", ok: true });
+    if (url.pathname === "/angebot") return angebot(url.searchParams.get("q") || "", url.searchParams.has("test"));
     if (!ID_RE.test(hid)) return json({ error: "hid" }, 400);
     const stub = env.HAUSHALT.get(env.HAUSHALT.idFromName(hid));
     if (["/ws", "/info", "/join"].includes(url.pathname)) return stub.fetch(req);
     return json({ error: "not found" }, 404);
   },
 };
+
+// ---------- Angebotssuche: passende kaufDA-Seite finden ----------
+// kaufDA hat Seiten je Produkt: kaufda.de/Angebote/Rote-Paprika (Wörter groß, Bindestrich, Umlaute ausgeschrieben).
+// Bairische Begriffe werden ins Hochdeutsche übersetzt; findet sich nichts, geht's zur marktguru-Suche.
+const HOCHDEUTSCH = {
+  leberkas: "Leberkäse", leberkase: "Leberkäse", semmel: "Brötchen", semmeln: "Brötchen", semmerl: "Brötchen", brezn: "Brezel", brezen: "Brezel", breze: "Brezel",
+  topfen: "Quark", schwammerl: "Pilze", reherl: "Pfifferlinge", erdapfel: "Kartoffeln", radi: "Rettich", weisswurscht: "Weißwurst", weisswurste: "Weißwurst",
+  wammerl: "Bauchfleisch", fleischpflanzerl: "Frikadellen", obatzda: "Obatzter", obazda: "Obatzter", paradeiser: "Tomaten", karfiol: "Blumenkohl", fisolen: "Grüne Bohnen",
+  kren: "Meerrettich", marillen: "Aprikosen", zwetschgn: "Zwetschgen", haxn: "Schweinshaxe", spezi: "Cola-Mix", russn: "Russ", tragerl: "Bier", knofi: "Knoblauch",
+};
+const plain = (s) => s.toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
+function kaufdaSlug(s) {
+  return String(s)
+    .replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[^A-Za-z0-9\s-]+/g, " ").trim().split(/[\s-]+/).filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join("-");
+}
+async function angebot(q, test) {
+  q = String(q).trim().slice(0, 80);
+  const fallback = "https://www.marktguru.de/search/" + encodeURIComponent(q);
+  if (!q) return Response.redirect("https://www.kaufda.de/", 302);
+  const words = q.split(/\s+/).filter((w) => w.length > 1 && !/^\d/.test(w));
+  const cands = [q];
+  if (HOCHDEUTSCH[plain(q)]) cands.push(HOCHDEUTSCH[plain(q)]);
+  for (const w of [...words].reverse()) { cands.push(w); if (HOCHDEUTSCH[plain(w)]) cands.push(HOCHDEUTSCH[plain(w)]); }
+  const slugs = [...new Set(cands.map(kaufdaSlug).filter(Boolean))].slice(0, 6);
+  const tried = [];
+  for (const slug of slugs) {
+    const target = "https://www.kaufda.de/Angebote/" + slug;
+    try {
+      const r = await fetch(target, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0 (compatible; AIO-kauft/1.0)", "Accept": "text/html" }, cf: { cacheTtl: 3600, cacheEverything: true } });
+      tried.push([slug, r.status]);
+      if (r.body) r.body.cancel();
+      if (r.status === 200) return test ? json({ hit: target, tried }) : Response.redirect(target, 302);
+    } catch (e) { tried.push([slug, "err"]); }
+  }
+  return test ? json({ hit: fallback, tried }) : Response.redirect(fallback, 302);
+}
 
 export class Haushalt {
   constructor(ctx, env) {
